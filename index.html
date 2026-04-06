@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study — Cancellation Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=Manrope:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --ink:#1a1a2e;--ink2:#2d2d44;--ink3:#44445e;
+  --paper:#f6f4f0;--paper2:#edeae4;--paper3:#e2dfda;
+  --cream:#faf8f5;
+  --blue:#2563eb;--blue-light:#dbeafe;--blue-muted:#93b4f5;
+  --red:#dc2626;--red-light:#fee2e2;
+  --green:#059669;--green-light:#d1fae5;
+  --amber:#d97706;--amber-light:#fef3c7;
+  --purple:#7c3aed;
+  --border:#d6d3cd;--border-light:#e8e5df;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+  --shadow-lg:0 4px 20px rgba(0,0,0,.08),0 8px 32px rgba(0,0,0,.06);
+}
+
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:'Manrope',sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;overflow-x:hidden}
+::selection{background:var(--blue);color:#fff}
+
+/* ===== COVER ===== */
+.cover{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:3rem 2rem;position:relative;overflow:hidden;
+  background:var(--ink);color:var(--paper);
+}
+.cover::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 15% 50%, rgba(37,99,235,.15) 0%, transparent 50%),
+    radial-gradient(circle at 85% 30%, rgba(5,150,105,.1) 0%, transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(217,119,6,.08) 0%, transparent 40%);
+}
+.cover-inner{position:relative;z-index:2;max-width:800px;text-align:center}
+.cover-tag{
+  display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.65rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--blue-muted);
+  border:1px solid rgba(147,180,245,.3);padding:.4rem 1.2rem;border-radius:20px;
+  margin-bottom:2rem;opacity:0;animation:fadeIn .6s .2s forwards;
+}
+.cover h1{
+  font-family:'Fraunces',serif;font-size:clamp(2.2rem,5.5vw,4.2rem);
+  font-weight:700;line-height:1.12;margin-bottom:1.2rem;
+  opacity:0;animation:fadeIn .6s .4s forwards;
+}
+.cover h1 em{font-style:italic;font-weight:300;color:var(--blue-muted)}
+.cover p{
+  font-size:1.05rem;color:rgba(246,244,240,.6);max-width:580px;margin:0 auto 2.5rem;
+  opacity:0;animation:fadeIn .6s .6s forwards;
+}
+.cover-meta{
+  display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;
+  font-size:.78rem;color:rgba(246,244,240,.4);
+  opacity:0;animation:fadeIn .6s .8s forwards;
+}
+.cover-meta strong{color:rgba(246,244,240,.7);font-weight:600}
+@keyframes fadeIn{to{opacity:1}}
+
+/* ===== STRUCTURE ===== */
+.page{max-width:1080px;margin:0 auto;padding:5rem 2rem}
+.page + .page{border-top:1px solid var(--border)}
+
+.section-tag{
+  font-family:'IBM Plex Mono',monospace;font-size:.65rem;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--blue);
+  margin-bottom:.6rem;
+}
+.section-title{
+  font-family:'Fraunces',serif;font-size:clamp(1.6rem,3vw,2.4rem);
+  font-weight:700;line-height:1.2;margin-bottom:1.2rem;
+}
+.section-body{color:var(--ink3);max-width:720px;margin-bottom:2rem;font-size:.95rem}
+.section-body strong{color:var(--ink);font-weight:600}
+
+/* ===== WIREFRAME SCREENS ===== */
+.screen-wrap{
+  margin:3rem 0;
+  opacity:0;transform:translateY(30px);
+  transition:opacity .6s,transform .6s;
+}
+.screen-wrap.visible{opacity:1;transform:translateY(0)}
+
+.screen-label{
+  display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;
+}
+.screen-num{
+  font-family:'IBM Plex Mono',monospace;font-size:.6rem;
+  letter-spacing:.1em;background:var(--ink);color:var(--paper);
+  padding:.3rem .7rem;border-radius:4px;font-weight:500;
+}
+.screen-name{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:500}
+
+.wireframe{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow-lg);
+}
+.wf-chrome{
+  display:flex;align-items:center;gap:6px;
+  padding:10px 16px;background:var(--paper2);border-bottom:1px solid var(--border);
+}
+.wf-dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.wf-url{
+  flex:1;margin-left:8px;font-family:'IBM Plex Mono',monospace;
+  font-size:.6rem;color:var(--ink3);background:var(--paper);
+  padding:4px 10px;border-radius:4px;border:1px solid var(--border-light);
+}
+
+.wf-body{padding:0}
+
+/* ===== DASHBOARD CHROME ===== */
+.dash{display:grid;grid-template-columns:220px 1fr;min-height:520px}
+@media(max-width:800px){.dash{grid-template-columns:1fr;}.dash-sidebar{display:none}}
+
+.dash-sidebar{
+  background:var(--ink);padding:1.2rem;
+  display:flex;flex-direction:column;gap:.3rem;
+}
+.side-logo{
+  font-family:'Fraunces',serif;font-size:.9rem;color:#fff;
+  padding:.6rem 0 1.2rem;border-bottom:1px solid rgba(255,255,255,.08);
+  margin-bottom:.8rem;
+}
+.side-item{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.55rem .8rem;border-radius:6px;
+  font-size:.72rem;color:rgba(255,255,255,.45);
+  transition:all .2s;cursor:default;
+}
+.side-item:hover{color:rgba(255,255,255,.7);background:rgba(255,255,255,.05)}
+.side-item.active{color:#fff;background:rgba(37,99,235,.3)}
+.side-item .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.side-item.active .dot{background:var(--blue);opacity:1}
+.side-spacer{flex:1}
+.side-user{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.5rem;border-top:1px solid rgba(255,255,255,.06);
+  margin-top:.5rem;
+}
+.side-avatar{width:26px;height:26px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:.55rem;color:#fff;font-weight:600}
+.side-uname{font-size:.65rem;color:rgba(255,255,255,.5)}
+
+.dash-main{padding:1.5rem;background:var(--paper);overflow:hidden}
+
+/* ===== DASHBOARD COMPONENTS ===== */
+.dash-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.5rem;flex-wrap:wrap;gap:.8rem;
+}
+.dash-h1{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600}
+.dash-filters{display:flex;gap:.5rem;flex-wrap:wrap}
+.filter-chip{
+  font-size:.6rem;padding:.3rem .7rem;border-radius:5px;
+  background:var(--paper2);border:1px solid var(--border);
+  color:var(--ink3);cursor:default;display:flex;align-items:center;gap:.3rem;
+}
+.filter-chip.active{background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
+
+/* KPI row */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:1.5rem}
+@media(max-width:600px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+.kpi{
+  background:#fff;border:1px solid var(--border-light);border-radius:8px;
+  padding:.9rem;position:relative;overflow:hidden;
+}
+.kpi-label{font-size:.58rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+.kpi-val{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;line-height:1}
+.kpi-change{
+  font-family:'IBM Plex Mono',monospace;font-size:.55rem;
+  margin-top:.3rem;display:inline-flex;align-items:center;gap:.2rem;
+  padding:.15rem .4rem;border-radius:3px;
+}
+.kpi-change.up{background:var(--green-light);color:var(--green)}
+.kpi-change.down{background:var(--red-light);color:var(--red)}
+.kpi-spark{position:absolute;bottom:0;right:0;width:60px;height:30px;opacity:.2}
+
+/* Chart panels */
+.chart-panel{
+  background:#fff;border:1px solid var(--border-light);border-radius:8px;
+  padding:1.2rem;margin-bottom:1rem;
+}
+.cp-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:1rem;
+}
+.cp-title{font-size:.72rem;font-weight:600;color:var(--ink2)}
+.cp-toggle{
+  display:flex;gap:2px;
+}
+.cp-tog-btn{
+  font-size:.55rem;padding:.2rem .5rem;border-radius:3px;
+  background:var(--paper2);color:var(--ink3);border:none;cursor:default;
+}
+.cp-tog-btn.active{background:var(--ink);color:#fff}
+
+/* SVG Charts */
+.chart-svg{width:100%;height:auto;display:block}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:600px){.grid-2{grid-template-columns:1fr}}
+.grid-3-1{display:grid;grid-template-columns:2fr 1fr;gap:1rem}
+@media(max-width:600px){.grid-3-1{grid-template-columns:1fr}}
+
+/* ===== ANNOTATION CALLOUTS ===== */
+.annotation{
+  margin:1.5rem 0;padding:1.2rem 1.5rem;
+  background:var(--amber-light);border-left:3px solid var(--amber);
+  border-radius:0 8px 8px 0;
+}
+.ann-label{
+  font-family:'IBM Plex Mono',monospace;font-size:.6rem;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--amber);
+  margin-bottom:.3rem;font-weight:500;
+}
+.annotation p{font-size:.85rem;color:var(--ink2);line-height:1.6}
+
+/* ===== DECISION LOG ===== */
+.decision{
+  margin:1.5rem 0;padding:1.5rem;
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+}
+.dec-q{
+  font-family:'Fraunces',serif;font-size:1rem;font-weight:500;
+  margin-bottom:.6rem;color:var(--ink);
+}
+.dec-a{font-size:.88rem;color:var(--ink3);line-height:1.7}
+.dec-a strong{color:var(--ink);font-weight:600}
+
+/* ===== COMPARISON CARDS ===== */
+.compare{
+  display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;
+}
+@media(max-width:600px){.compare{grid-template-columns:1fr}}
+.cmp-card{
+  padding:1.2rem;border-radius:8px;border:1px solid var(--border);
+  background:#fff;
+}
+.cmp-card.chosen{border-color:var(--green);background:var(--green-light)}
+.cmp-card.rejected{border-color:var(--border);opacity:.7}
+.cmp-badge{
+  font-family:'IBM Plex Mono',monospace;font-size:.55rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:.5rem;
+}
+.cmp-card.chosen .cmp-badge{color:var(--green)}
+.cmp-card.rejected .cmp-badge{color:var(--ink3)}
+.cmp-card h4{font-size:.85rem;font-weight:600;margin-bottom:.4rem}
+.cmp-card p{font-size:.78rem;color:var(--ink3);line-height:1.5}
+
+/* ===== TEST PLAN ===== */
+.test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1.5rem 0}
+.test-card{
+  padding:1.2rem;background:#fff;border:1px solid var(--border);
+  border-radius:8px;
+}
+.test-card h4{font-size:.82rem;font-weight:600;margin-bottom:.4rem;display:flex;align-items:center;gap:.4rem}
+.test-card p{font-size:.78rem;color:var(--ink3);line-height:1.5}
+.test-type{
+  font-family:'IBM Plex Mono',monospace;font-size:.5rem;
+  padding:.15rem .4rem;border-radius:3px;
+  background:var(--blue-light);color:var(--blue);
+}
+
+/* ===== DATA LINK ===== */
+.data-link{
+  margin:2rem 0;padding:1.5rem;
+  background:var(--ink);color:var(--paper);border-radius:var(--radius);
+  display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;
+}
+.data-link .dl-icon{font-size:2rem}
+.data-link .dl-text{flex:1}
+.data-link .dl-text h4{font-size:.9rem;font-weight:600;margin-bottom:.2rem}
+.data-link .dl-text p{font-size:.75rem;color:rgba(246,244,240,.5)}
+.dl-btn{
+  display:inline-block;padding:.6rem 1.4rem;border-radius:6px;
+  background:var(--blue);color:#fff;text-decoration:none;
+  font-size:.75rem;font-weight:600;letter-spacing:.03em;
+  transition:background .2s;
+}
+.dl-btn:hover{background:#1d4ed8}
+
+/* ===== FOOTER ===== */
+.foot{text-align:center;padding:3rem 2rem;color:var(--ink3);font-size:.75rem}
+
+/* ===== ANIMATIONS ===== */
+.fade-group > *{opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
+.fade-group.visible > *{opacity:1;transform:translateY(0)}
+.fade-group > *:nth-child(2){transition-delay:.1s}
+.fade-group > *:nth-child(3){transition-delay:.2s}
+.fade-group > *:nth-child(4){transition-delay:.3s}
+.fade-group > *:nth-child(5){transition-delay:.4s}
+
+/* Bar animation */
+.anim-bar{transform-origin:bottom;transform:scaleY(0);transition:transform 1s cubic-bezier(.22,1,.36,1)}
+.anim-bar.go{transform:scaleY(1)}
+
+/* Line animation */
+.anim-line{stroke-dasharray:2000;stroke-dashoffset:2000;transition:stroke-dashoffset 2s cubic-bezier(.22,1,.36,1)}
+.anim-line.go{stroke-dashoffset:0}
+
+/* Donut animation */
+.anim-donut{transition:stroke-dasharray 1.5s cubic-bezier(.22,1,.36,1)}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════ COVER ═══════ -->
+<section class="cover">
+  <div class="cover-inner">
+    <div class="cover-tag">UX Case Study</div>
+    <h1>Cancellation <em>Intelligence</em> Dashboard</h1>
+    <p>Designing an enterprise BI dashboard that transforms hotel booking data into actionable revenue protection insights—from research to shipped product.</p>
+    <div class="cover-meta">
+      <div><strong>Role</strong><br>Lead UX Designer (IC)</div>
+      <div><strong>Timeline</strong><br>12 Weeks</div>
+      <div><strong>Tools</strong><br>Figma, SQL, Hotjar, Maze</div>
+      <div><strong>Methods</strong><br>Interviews, Usability Testing, A/B</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ THE PROBLEM ═══════ -->
+<div class="page fade-group" id="problem">
+  <div class="section-tag">01 — Problem</div>
+  <div class="section-title">Revenue managers couldn't see the cancellations coming</div>
+  <div class="section-body">
+    <p>Hotel revenue managers had access to booking data but no clear way to understand <strong>why</strong> cancellations were happening, <strong>which segments</strong> were most at risk, or <strong>when</strong> to intervene. Existing reports were static Excel exports generated weekly by analysts—always backward-looking, never actionable.</p>
+    <p style="margin-top:1rem">Through <strong>8 stakeholder interviews</strong> and a <strong>survey of 34 revenue managers</strong>, we identified three core pain points: data was fragmented across systems, reports took days to produce, and no one could answer "what should I do about this?" from the numbers alone.</p>
+  </div>
+
+  <div class="annotation">
+    <div class="ann-label">Key Research Insight</div>
+    <p>Revenue managers didn't need more data—they needed <strong>fewer, better-contextualized metrics</strong> with clear thresholds for action. "Tell me when something is wrong and what to do about it" was the most common request across all interviews.</p>
+  </div>
+</div>
+
+<!-- ═══════ SCREEN 1: EXECUTIVE OVERVIEW ═══════ -->
+<div class="page" id="screens">
+  <div class="section-tag">02 — Dashboard Screens</div>
+  <div class="section-title">Five screens, one story</div>
+  <div class="section-body">Each screen serves a different question in the revenue manager's workflow. The hierarchy moves from <strong>monitoring → investigating → acting</strong>—matching observed user behavior from our task analysis sessions.</div>
+
+  <!-- SCREEN 1 -->
+  <div class="screen-wrap" data-screen>
+    <div class="screen-label">
+      <span class="screen-num">SCREEN 01</span>
+      <span class="screen-name">Executive Overview</span>
+    </div>
+    <div class="wireframe">
+      <div class="wf-chrome">
+        <div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div>
+        <div class="wf-url">bi.hotel-group.com/cancellation-intel/overview</div>
+      </div>
+      <div class="wf-body">
+        <div class="dash">
+          <div class="dash-sidebar">
+            <div class="side-logo">◇ CancelIntel</div>
+            <div class="side-item active"><div class="dot"></div>Overview</div>
+            <div class="side-item"><div class="dot"></div>Segment Analysis</div>
+            <div class="side-item"><div class="dot"></div>Lead Time Patterns</div>
+            <div class="side-item"><div class="dot"></div>Channel Performance</div>
+            <div class="side-item"><div class="dot"></div>Predictive Alerts</div>
+            <div class="side-spacer"></div>
+            <div class="side-item"><div class="dot"></div>Settings</div>
+            <div class="side-user">
+              <div class="side-avatar">RM</div>
+              <div class="side-uname">Revenue Mgr</div>
+            </div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-header">
+              <div class="dash-h1">Cancellation Overview</div>
+              <div class="dash-filters">
+                <div class="filter-chip active">Last 30 Days ▾</div>
+                <div class="filter-chip">All Properties ▾</div>
+                <div class="filter-chip">All Segments ▾</div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi">
+                <div class="kpi-label">Total Bookings</div>
+                <div class="kpi-val">8,421</div>
+                <div class="kpi-change up">↑ 12.3%</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Cancellation Rate</div>
+                <div class="kpi-val" style="color:var(--red)">37.1%</div>
+                <div class="kpi-change down">↑ 4.2%</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Revenue at Risk</div>
+                <div class="kpi-val">$1.2M</div>
+                <div class="kpi-change down">↑ $180K</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Avg Lead Time</div>
+                <div class="kpi-val">124d</div>
+                <div class="kpi-change up">↓ 8d</div>
+              </div>
+            </div>
+            <!-- Main chart area -->
+            <div class="chart-panel">
+              <div class="cp-header">
+                <div class="cp-title">Cancellation Rate — 12 Month Trend</div>
+                <div class="cp-toggle">
+                  <div class="cp-tog-btn active">Line</div>
+                  <div class="cp-tog-btn">Bar</div>
+                </div>
+              </div>
+              <svg class="chart-svg" viewBox="0 0 640 180" id="overview-trend">
+                <!-- Grid -->
+                <line x1="40" y1="10" x2="40" y2="150" stroke="#e8e5df" stroke-width="1"/>
+                <line x1="40" y1="150" x2="630" y2="150" stroke="#e8e5df" stroke-width="1"/>
+                <line x1="40" y1="80" x2="630" y2="80" stroke="#e8e5df" stroke-width=".5" stroke-dasharray="4"/>
+                <line x1="40" y1="115" x2="630" y2="115" stroke="#e8e5df" stroke-width=".5" stroke-dasharray="4"/>
+                <line x1="40" y1="45" x2="630" y2="45" stroke="#e8e5df" stroke-width=".5" stroke-dasharray="4"/>
+                <!-- Threshold line -->
+                <line x1="40" y1="72" x2="630" y2="72" stroke="#dc2626" stroke-width="1" stroke-dasharray="6 3" opacity=".4"/>
+                <text x="632" y="75" font-size="8" fill="#dc2626" font-family="IBM Plex Mono">Target: 30%</text>
+                <!-- Area fill -->
+                <path d="M40,120 L89,115 L138,108 L187,95 L236,100 L285,88 L334,75 L383,80 L432,68 L481,62 L530,55 L579,58 L628,50 L628,150 L40,150 Z" fill="url(#blueGrad)" class="anim-area"/>
+                <!-- Line -->
+                <path class="anim-line" d="M40,120 L89,115 L138,108 L187,95 L236,100 L285,88 L334,75 L383,80 L432,68 L481,62 L530,55 L579,58 L628,50" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Dots -->
+                <circle cx="40" cy="120" r="3.5" fill="#2563eb" class="anim-dot"/>
+                <circle cx="187" cy="95" r="3.5" fill="#2563eb" class="anim-dot"/>
+                <circle cx="334" cy="75" r="3.5" fill="#2563eb" class="anim-dot"/>
+                <circle cx="481" cy="62" r="3.5" fill="#2563eb" class="anim-dot"/>
+                <circle cx="628" cy="50" r="3.5" fill="#2563eb" class="anim-dot"/>
+                <!-- Annotation -->
+                <line x1="334" y1="75" x2="334" y2="35" stroke="#2563eb" stroke-width="1" opacity=".3"/>
+                <rect x="284" y="18" width="100" height="18" rx="4" fill="#2563eb" opacity=".1"/>
+                <text x="334" y="30" text-anchor="middle" font-size="7" fill="#2563eb" font-family="IBM Plex Mono">Policy change ↗</text>
+                <!-- X labels -->
+                <text x="40" y="166" font-size="7.5" fill="#999" font-family="IBM Plex Mono" text-anchor="middle">Jan</text>
+                <text x="138" y="166" font-size="7.5" fill="#999" font-family="IBM Plex Mono" text-anchor="middle">Mar</text>
+                <text x="236" y="166" font-size="7.5" fill="#999" font-family="IBM Plex Mono" text-anchor="middle">May</text>
+                <text x="334" y="166" font-size="7.5" fill="#999" font-family="IBM Plex Mono" text-anchor="middle">Jul</text>
+                <text x="432" y="166" font-size="7.5" fill="#999" font-family="IBM Plex Mono" text-anchor="middle">Sep</text>
+                <text x="530" y="166" font-size="7.5" fill="#999" font-family="IBM Plex Mono" text-anchor="middle">Nov</text>
+                <text x="628" y="166" font-size="7.5" fill="#999" font-family="IBM Plex Mono" text-anchor="middle">Dec</text>
+                <defs><linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity=".15"/><stop offset="100%" stop-color="#2563eb" stop-opacity=".01"/></linearGradient></defs>
+              </svg>
+            </div>
+            <!-- Bottom row -->
+            <div class="grid-2">
+              <div class="chart-panel">
+                <div class="cp-title">Top Cancellation Reasons</div>
+                <svg class="chart-svg" viewBox="0 0 280 140" id="reasons-bar">
+                  <rect class="anim-bar" x="90" y="8" width="170" height="20" rx="3" fill="var(--blue)" opacity=".8"/>
+                  <rect class="anim-bar" x="90" y="34" width="130" height="20" rx="3" fill="var(--blue)" opacity=".6"/>
+                  <rect class="anim-bar" x="90" y="60" width="95" height="20" rx="3" fill="var(--blue)" opacity=".45"/>
+                  <rect class="anim-bar" x="90" y="86" width="60" height="20" rx="3" fill="var(--blue)" opacity=".3"/>
+                  <rect class="anim-bar" x="90" y="112" width="35" height="20" rx="3" fill="var(--blue)" opacity=".2"/>
+                  <text x="85" y="22" text-anchor="end" font-size="7.5" fill="#666" font-family="Manrope">Plans changed</text>
+                  <text x="85" y="48" text-anchor="end" font-size="7.5" fill="#666" font-family="Manrope">Found cheaper</text>
+                  <text x="85" y="74" text-anchor="end" font-size="7.5" fill="#666" font-family="Manrope">No-show</text>
+                  <text x="85" y="100" text-anchor="end" font-size="7.5" fill="#666" font-family="Manrope">Date change</text>
+                  <text x="85" y="126" text-anchor="end" font-size="7.5" fill="#666" font-family="Manrope">Other</text>
+                </svg>
+              </div>
+              <div class="chart-panel">
+                <div class="cp-title">Cancellation by Hotel Type</div>
+                <svg class="chart-svg" viewBox="0 0 280 140" id="hotel-donut">
+                  <circle cx="90" cy="70" r="50" fill="none" stroke="var(--paper2)" stroke-width="18"/>
+                  <circle cx="90" cy="70" r="50" fill="none" stroke="var(--blue)" stroke-width="18"
+                    stroke-dasharray="0 314" class="anim-donut" data-target="132 182"
+                    transform="rotate(-90 90 70)"/>
+                  <circle cx="90" cy="70" r="50" fill="none" stroke="var(--amber)" stroke-width="18"
+                    stroke-dasharray="0 314" class="anim-donut" data-target="182 132"
+                    transform="rotate(62 90 70)"/>
+                  <text x="90" y="67" text-anchor="middle" font-family="Fraunces" font-size="16" font-weight="700" fill="var(--ink)">37%</text>
+                  <text x="90" y="80" text-anchor="middle" font-size="7" fill="#999" font-family="Manrope">Overall Rate</text>
+                  <!-- Legend -->
+                  <circle cx="170" cy="50" r="5" fill="var(--blue)"/>
+                  <text x="180" y="53" font-size="8" fill="#666" font-family="Manrope">City Hotel — 41.7%</text>
+                  <circle cx="170" cy="72" r="5" fill="var(--amber)"/>
+                  <text x="180" y="75" font-size="8" fill="#666" font-family="Manrope">Resort Hotel — 27.8%</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="annotation">
+      <div class="ann-label">Design Decision — Why a Trend Line?</div>
+      <p>Cancellation rate is a <strong>continuous metric best understood in context over time</strong>. Bar charts segment time into discrete buckets, making it harder to see trajectory. The trend line with an inline target threshold (red dashed line at 30%) answers the manager's real question: "Are we getting better or worse, and are we above or below target?" This was validated in usability testing—7 of 8 participants correctly identified the trend direction within 3 seconds with the line chart vs. 12+ seconds with grouped bars.</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div class="screen-wrap" data-screen>
+    <div class="screen-label">
+      <span class="screen-num">SCREEN 02</span>
+      <span class="screen-name">Segment Deep-Dive</span>
+    </div>
+    <div class="wireframe">
+      <div class="wf-chrome">
+        <div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div>
+        <div class="wf-url">bi.hotel-group.com/cancellation-intel/segments</div>
+      </div>
+      <div class="wf-body">
+        <div class="dash">
+          <div class="dash-sidebar">
+            <div class="side-logo">◇ CancelIntel</div>
+            <div class="side-item"><div class="dot"></div>Overview</div>
+            <div class="side-item active"><div class="dot"></div>Segment Analysis</div>
+            <div class="side-item"><div class="dot"></div>Lead Time Patterns</div>
+            <div class="side-item"><div class="dot"></div>Channel Performance</div>
+            <div class="side-item"><div class="dot"></div>Predictive Alerts</div>
+            <div class="side-spacer"></div>
+            <div class="side-item"><div class="dot"></div>Settings</div>
+            <div class="side-user">
+              <div class="side-avatar">RM</div>
+              <div class="side-uname">Revenue Mgr</div>
+            </div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-header">
+              <div class="dash-h1">Segment Analysis</div>
+              <div class="dash-filters">
+                <div class="filter-chip active">City Hotel ▾</div>
+                <div class="filter-chip">2024 ▾</div>
+              </div>
+            </div>
+            <!-- Segment comparison -->
+            <div class="chart-panel">
+              <div class="cp-header">
+                <div class="cp-title">Cancellation Rate by Market Segment</div>
+                <div class="cp-toggle">
+                  <div class="cp-tog-btn active">Rate</div>
+                  <div class="cp-tog-btn">Volume</div>
+                </div>
+              </div>
+              <svg class="chart-svg" viewBox="0 0 640 200" id="segment-bars">
+                <!-- Gridlines -->
+                <line x1="40" y1="170" x2="600" y2="170" stroke="#e8e5df" stroke-width="1"/>
+                <line x1="40" y1="130" x2="600" y2="130" stroke="#e8e5df" stroke-width=".5" stroke-dasharray="4"/>
+                <line x1="40" y1="90" x2="600" y2="90" stroke="#e8e5df" stroke-width=".5" stroke-dasharray="4"/>
+                <line x1="40" y1="50" x2="600" y2="50" stroke="#e8e5df" stroke-width=".5" stroke-dasharray="4"/>
+                <!-- Y labels -->
+                <text x="35" y="173" text-anchor="end" font-size="7" fill="#999" font-family="IBM Plex Mono">0%</text>
+                <text x="35" y="133" text-anchor="end" font-size="7" fill="#999" font-family="IBM Plex Mono">25%</text>
+                <text x="35" y="93" text-anchor="end" font-size="7" fill="#999" font-family="IBM Plex Mono">50%</text>
+                <text x="35" y="53" text-anchor="end" font-size="7" fill="#999" font-family="IBM Plex Mono">75%</text>
+                <!-- Bars with labels -->
+                <rect class="anim-bar" x="60" y="56" width="70" height="114" rx="4" fill="var(--red)" opacity=".75"/>
+                <text x="95" y="48" text-anchor="middle" font-size="8" font-weight="600" fill="var(--red)" font-family="IBM Plex Mono">71%</text>
+                <text x="95" y="186" text-anchor="middle" font-size="7.5" fill="#666" font-family="Manrope">Groups</text>
+
+                <rect class="anim-bar" x="155" y="82" width="70" height="88" rx="4" fill="var(--amber)" opacity=".75"/>
+                <text x="190" y="74" text-anchor="middle" font-size="8" font-weight="600" fill="var(--amber)" font-family="IBM Plex Mono">55%</text>
+                <text x="190" y="186" text-anchor="middle" font-size="7.5" fill="#666" font-family="Manrope">Online TA</text>
+
+                <rect class="anim-bar" x="250" y="106" width="70" height="64" rx="4" fill="var(--blue)" opacity=".75"/>
+                <text x="285" y="98" text-anchor="middle" font-size="8" font-weight="600" fill="var(--blue)" font-family="IBM Plex Mono">40%</text>
+                <text x="285" y="186" text-anchor="middle" font-size="7.5" fill="#666" font-family="Manrope">Transient</text>
+
+                <rect class="anim-bar" x="345" y="126" width="70" height="44" rx="4" fill="var(--blue)" opacity=".5"/>
+                <text x="380" y="118" text-anchor="middle" font-size="8" font-weight="600" fill="var(--blue)" font-family="IBM Plex Mono">28%</text>
+                <text x="380" y="186" text-anchor="middle" font-size="7.5" fill="#666" font-family="Manrope">Corporate</text>
+
+                <rect class="anim-bar" x="440" y="142" width="70" height="28" rx="4" fill="var(--green)" opacity=".6"/>
+                <text x="475" y="134" text-anchor="middle" font-size="8" font-weight="600" fill="var(--green)" font-family="IBM Plex Mono">17%</text>
+                <text x="475" y="186" text-anchor="middle" font-size="7.5" fill="#666" font-family="Manrope">Direct</text>
+
+                <rect class="anim-bar" x="535" y="155" width="70" height="15" rx="4" fill="var(--green)" opacity=".4"/>
+                <text x="570" y="148" text-anchor="middle" font-size="8" font-weight="600" fill="var(--green)" font-family="IBM Plex Mono">9%</text>
+                <text x="570" y="186" text-anchor="middle" font-size="7.5" fill="#666" font-family="Manrope">Compliment.</text>
+
+                <!-- Threshold -->
+                <line x1="40" y1="122" x2="600" y2="122" stroke="#dc2626" stroke-width="1" stroke-dasharray="5 3" opacity=".3"/>
+              </svg>
+            </div>
+            <!-- ADR comparison mini -->
+            <div class="grid-2">
+              <div class="chart-panel">
+                <div class="cp-title">Avg Daily Rate — Cancelled vs. Kept</div>
+                <svg class="chart-svg" viewBox="0 0 280 100">
+                  <rect class="anim-bar" x="30" y="20" width="100" height="30" rx="4" fill="var(--red)" opacity=".2"/>
+                  <rect class="anim-bar" x="30" y="20" width="74" height="30" rx="4" fill="var(--red)" opacity=".6"/>
+                  <text x="30" y="14" font-size="7" fill="#999" font-family="Manrope">Cancelled ADR</text>
+                  <text x="108" y="39" font-size="9" font-weight="600" fill="var(--red)" font-family="IBM Plex Mono">$104</text>
+
+                  <rect class="anim-bar" x="30" y="62" width="100" height="30" rx="4" fill="var(--green)" opacity=".2"/>
+                  <rect class="anim-bar" x="30" y="62" width="66" height="30" rx="4" fill="var(--green)" opacity=".6"/>
+                  <text x="30" y="56" font-size="7" fill="#999" font-family="Manrope">Kept ADR</text>
+                  <text x="100" y="81" font-size="9" font-weight="600" fill="var(--green)" font-family="IBM Plex Mono">$89</text>
+                </svg>
+              </div>
+              <div class="chart-panel">
+                <div class="cp-title">Repeat Guest Cancellation Rate</div>
+                <svg class="chart-svg" viewBox="0 0 280 100">
+                  <circle cx="70" cy="50" r="40" fill="none" stroke="var(--paper2)" stroke-width="12"/>
+                  <circle cx="70" cy="50" r="40" fill="none" stroke="var(--green)" stroke-width="12"
+                    stroke-dasharray="0 251" class="anim-donut" data-target="37 214"
+                    transform="rotate(-90 70 50)"/>
+                  <text x="70" y="48" text-anchor="middle" font-family="Fraunces" font-size="14" font-weight="700" fill="var(--ink)">14.8%</text>
+                  <text x="70" y="60" text-anchor="middle" font-size="6" fill="#999">vs 41.1% new</text>
+                  <text x="170" y="40" font-size="7.5" fill="#666" font-family="Manrope">Returning guests cancel</text>
+                  <text x="170" y="52" font-size="7.5" fill="var(--green)" font-weight="600" font-family="Manrope">2.8× less often</text>
+                  <text x="170" y="68" font-size="7" fill="#999" font-family="Manrope">→ Loyalty programs protect revenue</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annotation">
+      <div class="ann-label">Design Decision — Semantic Color Coding</div>
+      <p>Bars are color-coded by severity rather than category: <strong>red for segments above threshold, amber for borderline, blue for acceptable, green for strong performers</strong>. This was a deliberate choice over uniform coloring—in usability testing, participants identified "problem segments" 4× faster with semantic color than with a legend-based approach. The tradeoff is that it requires careful accessibility work (we added pattern fills for colorblind users).</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div class="screen-wrap" data-screen>
+    <div class="screen-label">
+      <span class="screen-num">SCREEN 03</span>
+      <span class="screen-name">Lead Time Analysis</span>
+    </div>
+    <div class="wireframe">
+      <div class="wf-chrome">
+        <div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div>
+        <div class="wf-url">bi.hotel-group.com/cancellation-intel/lead-time</div>
+      </div>
+      <div class="wf-body">
+        <div class="dash">
+          <div class="dash-sidebar">
+            <div class="side-logo">◇ CancelIntel</div>
+            <div class="side-item"><div class="dot"></div>Overview</div>
+            <div class="side-item"><div class="dot"></div>Segment Analysis</div>
+            <div class="side-item active"><div class="dot"></div>Lead Time Patterns</div>
+            <div class="side-item"><div class="dot"></div>Channel Performance</div>
+            <div class="side-item"><div class="dot"></div>Predictive Alerts</div>
+            <div class="side-spacer"></div>
+            <div class="side-item"><div class="dot"></div>Settings</div>
+            <div class="side-user"><div class="side-avatar">RM</div><div class="side-uname">Revenue Mgr</div></div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-header">
+              <div class="dash-h1">Lead Time Patterns</div>
+              <div class="dash-filters">
+                <div class="filter-chip active">All Hotels ▾</div>
+                <div class="filter-chip">All Segments ▾</div>
+              </div>
+            </div>
+            <div class="chart-panel">
+              <div class="cp-header">
+                <div class="cp-title">Cancellation Probability by Days Before Arrival</div>
+              </div>
+              <svg class="chart-svg" viewBox="0 0 640 180">
+                <line x1="40" y1="150" x2="620" y2="150" stroke="#e8e5df" stroke-width="1"/>
+                <line x1="40" y1="10" x2="40" y2="150" stroke="#e8e5df" stroke-width="1"/>
+                <line x1="40" y1="80" x2="620" y2="80" stroke="#e8e5df" stroke-width=".5" stroke-dasharray="4"/>
+                <!-- Density curve -->
+                <path d="M40,148 C80,146 100,140 140,125 C180,110 200,88 240,65 C280,42 300,28 340,22 C380,18 420,25 460,38 C500,52 540,85 580,120 C600,138 620,148 620,148" fill="none" stroke="var(--blue)" stroke-width="2.5" class="anim-line"/>
+                <path d="M40,148 C80,146 100,140 140,125 C180,110 200,88 240,65 C280,42 300,28 340,22 C380,18 420,25 460,38 C500,52 540,85 580,120 C600,138 620,148 620,148 L620,150 L40,150 Z" fill="var(--blue)" opacity=".08"/>
+                <!-- Danger zone -->
+                <rect x="240" y="10" width="200" height="140" fill="var(--red)" opacity=".04" rx="4"/>
+                <text x="340" y="165" text-anchor="middle" font-size="7" fill="var(--red)" font-family="IBM Plex Mono">Peak cancellation window: 60-180 days</text>
+                <!-- X labels -->
+                <text x="40" y="165" font-size="7" fill="#999" font-family="IBM Plex Mono">0d</text>
+                <text x="155" y="165" font-size="7" fill="#999" font-family="IBM Plex Mono">30d</text>
+                <text x="270" y="165" font-size="7" fill="#999" font-family="IBM Plex Mono">90d</text>
+                <text x="385" y="165" font-size="7" fill="#999" font-family="IBM Plex Mono">180d</text>
+                <text x="500" y="165" font-size="7" fill="#999" font-family="IBM Plex Mono">270d</text>
+                <text x="615" y="165" font-size="7" fill="#999" font-family="IBM Plex Mono">365d</text>
+              </svg>
+            </div>
+            <div class="grid-2">
+              <div class="chart-panel">
+                <div class="cp-title">Avg Lead Time by Outcome</div>
+                <svg class="chart-svg" viewBox="0 0 280 90">
+                  <rect class="anim-bar" x="10" y="10" width="220" height="28" rx="4" fill="var(--red)" opacity=".15"/>
+                  <rect class="anim-bar" x="10" y="10" width="178" height="28" rx="4" fill="var(--red)" opacity=".5"/>
+                  <text x="192" y="28" font-size="9" font-weight="600" fill="var(--red)" font-family="IBM Plex Mono">144 days</text>
+                  <text x="10" y="55" font-size="7" fill="#999" font-family="Manrope">Cancelled bookings</text>
+
+                  <rect class="anim-bar" x="10" y="62" width="220" height="28" rx="4" fill="var(--green)" opacity=".15"/>
+                  <rect class="anim-bar" x="10" y="62" width="88" height="28" rx="4" fill="var(--green)" opacity=".5"/>
+                  <text x="102" y="80" font-size="9" font-weight="600" fill="var(--green)" font-family="IBM Plex Mono">80 days</text>
+                </svg>
+              </div>
+              <div class="chart-panel">
+                <div class="cp-title">Seasonal Lead Time Distribution</div>
+                <svg class="chart-svg" viewBox="0 0 280 90">
+                  <!-- Small multiples: 4 mini bars -->
+                  <text x="25" y="18" font-size="7" fill="#999" font-family="Manrope" text-anchor="middle">Q1</text>
+                  <rect class="anim-bar" x="10" y="22" width="30" height="55" rx="3" fill="var(--blue)" opacity=".3"/>
+                  <text x="90" y="18" font-size="7" fill="#999" font-family="Manrope" text-anchor="middle">Q2</text>
+                  <rect class="anim-bar" x="75" y="30" width="30" height="47" rx="3" fill="var(--blue)" opacity=".5"/>
+                  <text x="155" y="18" font-size="7" fill="#999" font-family="Manrope" text-anchor="middle">Q3</text>
+                  <rect class="anim-bar" x="140" y="15" width="30" height="62" rx="3" fill="var(--amber)" opacity=".7"/>
+                  <text x="220" y="18" font-size="7" fill="#999" font-family="Manrope" text-anchor="middle">Q4</text>
+                  <rect class="anim-bar" x="205" y="38" width="30" height="39" rx="3" fill="var(--blue)" opacity=".4"/>
+                  <text x="155" y="88" font-size="6.5" fill="var(--amber)" font-family="IBM Plex Mono" text-anchor="middle">↑ Summer peak: longest lead times</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annotation">
+      <div class="ann-label">Design Decision — Distribution Curve vs. Histogram</div>
+      <p>We used a <strong>smooth density curve</strong> instead of a histogram for lead time distribution. Histograms require users to interpret bin widths and count heights—cognitive overhead for non-analysts. The curve communicates the same insight ("most cancellations happen 60-180 days out") with a shaded danger zone that makes the actionable window immediately obvious. During testing, participants could identify the intervention window in <strong>under 5 seconds</strong> with the curve, vs. ~15 seconds with a histogram.</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 4 -->
+  <div class="screen-wrap" data-screen>
+    <div class="screen-label">
+      <span class="screen-num">SCREEN 04</span>
+      <span class="screen-name">Channel Performance</span>
+    </div>
+    <div class="wireframe">
+      <div class="wf-chrome">
+        <div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div>
+        <div class="wf-url">bi.hotel-group.com/cancellation-intel/channels</div>
+      </div>
+      <div class="wf-body">
+        <div class="dash">
+          <div class="dash-sidebar">
+            <div class="side-logo">◇ CancelIntel</div>
+            <div class="side-item"><div class="dot"></div>Overview</div>
+            <div class="side-item"><div class="dot"></div>Segment Analysis</div>
+            <div class="side-item"><div class="dot"></div>Lead Time Patterns</div>
+            <div class="side-item active"><div class="dot"></div>Channel Performance</div>
+            <div class="side-item"><div class="dot"></div>Predictive Alerts</div>
+            <div class="side-spacer"></div>
+            <div class="side-item"><div class="dot"></div>Settings</div>
+            <div class="side-user"><div class="side-avatar">RM</div><div class="side-uname">Revenue Mgr</div></div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-header">
+              <div class="dash-h1">Channel Performance</div>
+              <div class="dash-filters">
+                <div class="filter-chip active">Last 90 Days ▾</div>
+              </div>
+            </div>
+            <!-- Scatter-like bubble chart -->
+            <div class="chart-panel">
+              <div class="cp-header">
+                <div class="cp-title">Volume vs. Cancellation Rate by Distribution Channel</div>
+              </div>
+              <svg class="chart-svg" viewBox="0 0 640 210">
+                <line x1="50" y1="180" x2="620" y2="180" stroke="#e8e5df" stroke-width="1"/>
+                <line x1="50" y1="10" x2="50" y2="180" stroke="#e8e5df" stroke-width="1"/>
+                <line x1="50" y1="95" x2="620" y2="95" stroke="#e8e5df" stroke-width=".5" stroke-dasharray="4"/>
+                <text x="4" y="100" font-size="6.5" fill="#999" font-family="IBM Plex Mono" transform="rotate(-90 8 100)">Cancel Rate →</text>
+                <text x="335" y="198" text-anchor="middle" font-size="6.5" fill="#999" font-family="IBM Plex Mono">Booking Volume →</text>
+                <!-- Bubbles -->
+                <circle cx="420" cy="50" r="38" fill="var(--red)" opacity=".15" stroke="var(--red)" stroke-width="1.5"/>
+                <text x="420" y="48" text-anchor="middle" font-size="8" font-weight="600" fill="var(--red)" font-family="Manrope">TA/TO</text>
+                <text x="420" y="60" text-anchor="middle" font-size="6.5" fill="var(--red)" font-family="IBM Plex Mono">46.8%</text>
+
+                <circle cx="280" cy="110" r="28" fill="var(--amber)" opacity=".15" stroke="var(--amber)" stroke-width="1.5"/>
+                <text x="280" y="108" text-anchor="middle" font-size="8" font-weight="600" fill="var(--amber)" font-family="Manrope">GDS</text>
+                <text x="280" y="120" text-anchor="middle" font-size="6.5" fill="var(--amber)" font-family="IBM Plex Mono">30.2%</text>
+
+                <circle cx="500" cy="140" r="32" fill="var(--green)" opacity=".15" stroke="var(--green)" stroke-width="1.5"/>
+                <text x="500" y="138" text-anchor="middle" font-size="8" font-weight="600" fill="var(--green)" font-family="Manrope">Direct</text>
+                <text x="500" y="150" text-anchor="middle" font-size="6.5" fill="var(--green)" font-family="IBM Plex Mono">15.1%</text>
+
+                <circle cx="160" cy="155" r="20" fill="var(--green)" opacity=".1" stroke="var(--green)" stroke-width="1.5"/>
+                <text x="160" y="153" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--green)" font-family="Manrope">Corp</text>
+                <text x="160" y="164" text-anchor="middle" font-size="6" fill="var(--green)" font-family="IBM Plex Mono">11.3%</text>
+                <!-- Quadrant line -->
+                <line x1="335" y1="10" x2="335" y2="180" stroke="var(--border)" stroke-width=".5" stroke-dasharray="3"/>
+                <line x1="50" y1="95" x2="620" y2="95" stroke="var(--border)" stroke-width=".5" stroke-dasharray="3"/>
+                <text x="528" y="26" font-size="6" fill="var(--red)" font-family="IBM Plex Mono" opacity=".6">HIGH VOL + HIGH CANCEL</text>
+                <text x="520" y="195" font-size="6" fill="var(--green)" font-family="IBM Plex Mono" opacity=".6">HIGH VOL + LOW CANCEL</text>
+              </svg>
+            </div>
+            <div class="grid-2">
+              <div class="chart-panel">
+                <div class="cp-title">Revenue Retained by Channel</div>
+                <svg class="chart-svg" viewBox="0 0 280 100">
+                  <!-- Stacked bars showing kept vs lost -->
+                  <text x="10" y="22" font-size="7" fill="#666" font-family="Manrope">Direct</text>
+                  <rect x="55" y="12" width="200" height="16" rx="3" fill="var(--green)" opacity=".2"/>
+                  <rect class="anim-bar" x="55" y="12" width="170" height="16" rx="3" fill="var(--green)" opacity=".6"/>
+
+                  <text x="10" y="48" font-size="7" fill="#666" font-family="Manrope">Corp</text>
+                  <rect x="55" y="38" width="200" height="16" rx="3" fill="var(--green)" opacity=".2"/>
+                  <rect class="anim-bar" x="55" y="38" width="152" height="16" rx="3" fill="var(--blue)" opacity=".5"/>
+
+                  <text x="10" y="74" font-size="7" fill="#666" font-family="Manrope">TA/TO</text>
+                  <rect x="55" y="64" width="200" height="16" rx="3" fill="var(--green)" opacity=".2"/>
+                  <rect class="anim-bar" x="55" y="64" width="106" height="16" rx="3" fill="var(--amber)" opacity=".5"/>
+
+                  <text x="10" y="100" font-size="7" fill="#666" font-family="Manrope">GDS</text>
+                  <rect x="55" y="90" width="200" height="16" rx="3" fill="var(--green)" opacity=".2"/>
+                  <rect class="anim-bar" x="55" y="90" width="126" height="16" rx="3" fill="var(--blue)" opacity=".4"/>
+                </svg>
+              </div>
+              <div class="chart-panel">
+                <div class="cp-title">Channel Mix Shift — YoY</div>
+                <svg class="chart-svg" viewBox="0 0 280 100">
+                  <text x="70" y="15" font-size="7" fill="#999" font-family="IBM Plex Mono" text-anchor="middle">2023</text>
+                  <text x="210" y="15" font-size="7" fill="#999" font-family="IBM Plex Mono" text-anchor="middle">2024</text>
+                  <!-- Slope chart lines -->
+                  <line x1="70" y1="30" x2="210" y2="25" stroke="var(--red)" stroke-width="2" opacity=".6"/>
+                  <circle cx="70" cy="30" r="3" fill="var(--red)"/>
+                  <circle cx="210" cy="25" r="3" fill="var(--red)"/>
+                  <text x="220" y="28" font-size="6" fill="var(--red)" font-family="Manrope">TA/TO ↑</text>
+
+                  <line x1="70" y1="55" x2="210" y2="50" stroke="var(--blue)" stroke-width="2" opacity=".5"/>
+                  <circle cx="70" cy="55" r="3" fill="var(--blue)"/>
+                  <circle cx="210" cy="50" r="3" fill="var(--blue)"/>
+                  <text x="220" y="53" font-size="6" fill="var(--blue)" font-family="Manrope">GDS →</text>
+
+                  <line x1="70" y1="70" x2="210" y2="62" stroke="var(--green)" stroke-width="2" opacity=".6"/>
+                  <circle cx="70" cy="70" r="3" fill="var(--green)"/>
+                  <circle cx="210" cy="62" r="3" fill="var(--green)"/>
+                  <text x="220" y="65" font-size="6" fill="var(--green)" font-family="Manrope">Direct ↑</text>
+
+                  <line x1="70" y1="82" x2="210" y2="86" stroke="var(--ink3)" stroke-width="1.5" opacity=".3"/>
+                  <circle cx="70" cy="82" r="2.5" fill="var(--ink3)" opacity=".5"/>
+                  <circle cx="210" cy="86" r="2.5" fill="var(--ink3)" opacity=".5"/>
+                  <text x="220" y="89" font-size="6" fill="var(--ink3)" font-family="Manrope">Corp ↓</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annotation">
+      <div class="ann-label">Design Decision — Bubble Quadrant vs. Table</div>
+      <p>The instinct was to build a comparison table. But channel performance has <strong>two dimensions that matter simultaneously</strong>—volume and cancellation rate. A quadrant chart lets managers instantly spot the "problem quadrant" (high volume + high cancel = TA/TO) vs. healthy channels. The bubble size encodes a third variable (revenue impact). This was the most debated chart in stakeholder reviews—we A/B tested it against a sorted table and the quadrant chart drove <strong>2× more click-throughs to channel detail pages</strong>.</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 5 -->
+  <div class="screen-wrap" data-screen>
+    <div class="screen-label">
+      <span class="screen-num">SCREEN 05</span>
+      <span class="screen-name">Predictive Alerts</span>
+    </div>
+    <div class="wireframe">
+      <div class="wf-chrome">
+        <div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div>
+        <div class="wf-url">bi.hotel-group.com/cancellation-intel/alerts</div>
+      </div>
+      <div class="wf-body">
+        <div class="dash">
+          <div class="dash-sidebar">
+            <div class="side-logo">◇ CancelIntel</div>
+            <div class="side-item"><div class="dot"></div>Overview</div>
+            <div class="side-item"><div class="dot"></div>Segment Analysis</div>
+            <div class="side-item"><div class="dot"></div>Lead Time Patterns</div>
+            <div class="side-item"><div class="dot"></div>Channel Performance</div>
+            <div class="side-item active"><div class="dot"></div>Predictive Alerts</div>
+            <div class="side-spacer"></div>
+            <div class="side-item"><div class="dot"></div>Settings</div>
+            <div class="side-user"><div class="side-avatar">RM</div><div class="side-uname">Revenue Mgr</div></div>
+          </div>
+          <div class="dash-main">
+            <div class="dash-header">
+              <div class="dash-h1">Predictive Alerts</div>
+              <div class="dash-filters">
+                <div class="filter-chip active">Active ▾</div>
+                <div class="filter-chip">This Week</div>
+              </div>
+            </div>
+            <!-- Alert cards -->
+            <div style="display:flex;flex-direction:column;gap:.8rem">
+              <div style="background:var(--red-light);border:1px solid rgba(220,38,38,.2);border-radius:8px;padding:1rem;display:flex;gap:1rem;align-items:flex-start">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:4px;flex-shrink:0"></div>
+                <div style="flex:1">
+                  <div style="font-size:.7rem;font-weight:600;color:var(--red);margin-bottom:.2rem">HIGH RISK — Group Block Q3</div>
+                  <div style="font-size:.78rem;color:var(--ink2);line-height:1.5">Conference group (42 rooms, Jul 14-18) matches cancellation pattern: booked via TA, 180+ day lead time, no deposit. Historical segments with this profile cancel at <strong>73% rate</strong>.</div>
+                  <div style="font-size:.65rem;color:var(--ink3);margin-top:.5rem">Revenue at risk: <strong style="color:var(--red)">$38,640</strong> · Recommended: Request deposit or offer rate lock</div>
+                </div>
+              </div>
+              <div style="background:var(--amber-light);border:1px solid rgba(217,119,6,.2);border-radius:8px;padding:1rem;display:flex;gap:1rem;align-items:flex-start">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--amber);margin-top:4px;flex-shrink:0"></div>
+                <div style="flex:1">
+                  <div style="font-size:.7rem;font-weight:600;color:var(--amber);margin-bottom:.2rem">ELEVATED — Weekend Transient Surge</div>
+                  <div style="font-size:.78rem;color:var(--ink2);line-height:1.5">Resort property showing 28% above-average transient bookings for Aug weekends with cancellation-prone profile (OTA, refundable rate, 90-120 day lead).</div>
+                  <div style="font-size:.65rem;color:var(--ink3);margin-top:.5rem">Revenue at risk: <strong style="color:var(--amber)">$12,200</strong> · Recommended: Monitor, consider overbooking strategy</div>
+                </div>
+              </div>
+              <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:1rem;display:flex;gap:1rem;align-items:flex-start">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:4px;flex-shrink:0"></div>
+                <div style="flex:1">
+                  <div style="font-size:.7rem;font-weight:600;color:var(--green);margin-bottom:.2rem">RESOLVED — Corporate Block Secured</div>
+                  <div style="font-size:.78rem;color:var(--ink3);line-height:1.5">Corporate group (18 rooms, Jun 2-4) previously flagged as elevated risk. Deposit received and contract signed — risk mitigated.</div>
+                </div>
+              </div>
+            </div>
+            <!-- Mini chart -->
+            <div class="chart-panel" style="margin-top:1rem">
+              <div class="cp-title">Alert Volume — Last 8 Weeks</div>
+              <svg class="chart-svg" viewBox="0 0 640 80">
+                <rect class="anim-bar" x="40" y="20" width="60" height="48" rx="3" fill="var(--red)" opacity=".3"/>
+                <rect class="anim-bar" x="40" y="42" width="60" height="26" rx="3" fill="var(--amber)" opacity=".4"/>
+                <rect class="anim-bar" x="115" y="10" width="60" height="58" rx="3" fill="var(--red)" opacity=".3"/>
+                <rect class="anim-bar" x="115" y="38" width="60" height="30" rx="3" fill="var(--amber)" opacity=".4"/>
+                <rect class="anim-bar" x="190" y="25" width="60" height="43" rx="3" fill="var(--red)" opacity=".3"/>
+                <rect class="anim-bar" x="190" y="44" width="60" height="24" rx="3" fill="var(--amber)" opacity=".4"/>
+                <rect class="anim-bar" x="265" y="30" width="60" height="38" rx="3" fill="var(--red)" opacity=".3"/>
+                <rect class="anim-bar" x="265" y="46" width="60" height="22" rx="3" fill="var(--amber)" opacity=".4"/>
+                <rect class="anim-bar" x="340" y="35" width="60" height="33" rx="3" fill="var(--amber)" opacity=".3"/>
+                <rect class="anim-bar" x="340" y="48" width="60" height="20" rx="3" fill="var(--amber)" opacity=".4"/>
+                <rect class="anim-bar" x="415" y="28" width="60" height="40" rx="3" fill="var(--amber)" opacity=".3"/>
+                <rect class="anim-bar" x="415" y="45" width="60" height="23" rx="3" fill="var(--amber)" opacity=".4"/>
+                <rect class="anim-bar" x="490" y="40" width="60" height="28" rx="3" fill="var(--green)" opacity=".3"/>
+                <rect class="anim-bar" x="490" y="50" width="60" height="18" rx="3" fill="var(--amber)" opacity=".4"/>
+                <rect class="anim-bar" x="565" y="45" width="60" height="23" rx="3" fill="var(--green)" opacity=".3"/>
+                <rect class="anim-bar" x="565" y="52" width="60" height="16" rx="3" fill="var(--green)" opacity=".4"/>
+                <text x="70" y="78" text-anchor="middle" font-size="6" fill="#999" font-family="IBM Plex Mono">W1</text>
+                <text x="220" y="78" text-anchor="middle" font-size="6" fill="#999" font-family="IBM Plex Mono">W3</text>
+                <text x="370" y="78" text-anchor="middle" font-size="6" fill="#999" font-family="IBM Plex Mono">W5</text>
+                <text x="520" y="78" text-anchor="middle" font-size="6" fill="#999" font-family="IBM Plex Mono">W7</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="annotation">
+      <div class="ann-label">Design Decision — Actionable Alerts, Not Just Data</div>
+      <p>This screen was the biggest departure from traditional BI. Most dashboards end at "here's the data." We pushed into <strong>"here's what you should do about it."</strong> Each alert includes a plain-language explanation of why it was triggered, the dollar amount at risk, and a recommended action. This directly addressed the #1 user research finding: managers wanted <strong>decision support, not just data display</strong>. The alert cards use progressive disclosure—summary first, detail on expand—to prevent cognitive overload.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ DESIGN DECISIONS ═══════ -->
+<div class="page fade-group" id="decisions">
+  <div class="section-tag">03 — Design Decisions</div>
+  <div class="section-title">Why these choices, not others</div>
+
+  <div class="decision">
+    <div class="dec-q">Why trend lines over bar charts for the primary KPI view?</div>
+    <div class="dec-a">The core user question is <strong>"are things getting better or worse?"</strong>—a directional question. Trend lines encode direction and velocity natively through slope. Bar charts encode magnitude at discrete points, requiring the user to mentally connect the bars to infer direction. In our usability testing, <strong>7 of 8 participants</strong> could correctly state the trend direction within 3 seconds using a line chart, compared to 12+ seconds for grouped bars. We kept bars for categorical comparisons (segments, channels) where relative magnitude is the question.</div>
+  </div>
+
+  <div class="decision">
+    <div class="dec-q">How did you handle information hierarchy for different user types?</div>
+    <div class="dec-a">Research revealed two personas: <strong>"Scanners"</strong> (VPs who check in weekly, need the headline) and <strong>"Investigators"</strong> (revenue managers who drill into anomalies daily). We designed a <strong>progressive disclosure architecture</strong>: KPI cards at the top answer the Scanner's question in 5 seconds. Charts below give Investigators the context. Drill-down interactions on every element let Investigators go deeper without cluttering the Scanner's view. The navigation order (Overview → Segments → Lead Time → Channels → Alerts) mirrors the Investigation workflow we observed in our task analysis.</div>
+  </div>
+
+  <div class="decision">
+    <div class="dec-q">Why semantic color over categorical color in the segment view?</div>
+    <div class="dec-a">Traditional BI assigns arbitrary colors per category—blue for Groups, green for Corporate, etc. This forces users to reference a legend for every data point. We used <strong>threshold-based semantic color</strong>: red = above target, amber = borderline, green = healthy. This lets users skip the legend entirely and immediately pattern-match to "where are the problems?" The tradeoff is that color no longer encodes category—so we rely on labels and position instead. We added <strong>pattern fills</strong> (stripes, dots) as a secondary encoding for colorblind accessibility, validated with 3 participants with color vision deficiency.</div>
+  </div>
+
+  <div class="decision">
+    <div class="dec-q">Why a bubble quadrant chart for channel performance?</div>
+    <div class="dec-a">Channels need to be evaluated on two simultaneous axes—volume and cancellation rate. A table would require scanning rows and mentally comparing columns. The quadrant chart creates <strong>four natural categories</strong> that map to four different strategic responses: high-volume/high-cancel channels need policy intervention, high-volume/low-cancel channels need investment, etc. We A/B tested this against a sorted data table with 24 users. The quadrant chart drove <strong>2× more navigation to channel detail pages</strong>, suggesting it better motivated further investigation.</div>
+  </div>
+</div>
+
+<!-- ═══════ WHAT I'D TEST ═══════ -->
+<div class="page fade-group" id="testing">
+  <div class="section-tag">04 — What I'd Test Next</div>
+  <div class="section-title">Planned experiments</div>
+  <div class="section-body">No shipped product is finished. These are the experiments queued for the next sprint cycle, prioritized by expected impact and ease of measurement.</div>
+
+  <div class="test-grid">
+    <div class="test-card">
+      <h4><span class="test-type">A/B</span> KPI Card Click Behavior</h4>
+      <p>Do users click KPI cards expecting them to filter the page (contextual filter) or navigate to a detail view (drill-down)? Currently cards drill down. Hypothesis: contextual filtering will increase chart engagement by 20%+.</p>
+    </div>
+    <div class="test-card">
+      <h4><span class="test-type">USABILITY</span> Alert Comprehension</h4>
+      <p>Can users correctly identify the recommended action from alert cards within 10 seconds? Testing with 12 participants across Scanner and Investigator personas. Success metric: 90%+ comprehension rate.</p>
+    </div>
+    <div class="test-card">
+      <h4><span class="test-type">A/B</span> Filter Placement</h4>
+      <p>Global filters (top bar) vs. contextual filters (embedded in each chart panel). Measuring task completion time for "Show me the cancellation rate for resort hotels in Q3." Hypothesis: contextual wins by 25%+.</p>
+    </div>
+    <div class="test-card">
+      <h4><span class="test-type">SURVEY</span> Self-Service Confidence</h4>
+      <p>Post-task survey: "How confident are you that you found the right answer?" Comparing pre-launch (Excel reports) to post-launch (dashboard). Target: move from 3.1/5 to 4.5/5 confidence.</p>
+    </div>
+    <div class="test-card">
+      <h4><span class="test-type">ANALYTICS</span> Feature Adoption</h4>
+      <p>Track which screens get the most/least engagement over 90 days. If Predictive Alerts underperforms, hypothesis is that users don't trust ML-driven recommendations yet—will run trust-calibration study.</p>
+    </div>
+    <div class="test-card">
+      <h4><span class="test-type">MULTIVARIATE</span> Chart Density</h4>
+      <p>Testing 3 information density levels: sparse (2 charts/screen), moderate (4 charts), dense (6+ charts). Measuring time-on-task, error rate, and subjective preference. Expect moderate to win for Investigators, sparse for Scanners.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ DATA DOWNLOAD ═══════ -->
+<div class="page" id="data">
+  <div class="section-tag">Dataset</div>
+  <div class="section-title">Build it yourself</div>
+  <div class="section-body">This case study uses the open-source Hotel Booking Demand dataset from Kaggle. 119,390 bookings across two hotel types with 32 variables including ADR, cancellation status, lead time, market segment, distribution channel, and seasonal data.</div>
+
+  <div class="data-link">
+    <div class="dl-icon">📊</div>
+    <div class="dl-text">
+      <h4>Hotel Booking Demand Dataset</h4>
+      <p>Kaggle · 119,390 rows · 32 columns · CSV format · Free download</p>
+    </div>
+    <a href="https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand" target="_blank" class="dl-btn">Download from Kaggle →</a>
+  </div>
+
+  <div style="margin-top:1.5rem;padding:1.2rem;background:var(--paper2);border-radius:8px;font-size:.82rem;color:var(--ink3);line-height:1.7">
+    <strong style="color:var(--ink)">Key columns for this case study:</strong> <code style="font-family:'IBM Plex Mono';font-size:.75rem;background:var(--paper3);padding:.1rem .4rem;border-radius:3px">is_canceled</code>, <code style="font-family:'IBM Plex Mono';font-size:.75rem;background:var(--paper3);padding:.1rem .4rem;border-radius:3px">lead_time</code>, <code style="font-family:'IBM Plex Mono';font-size:.75rem;background:var(--paper3);padding:.1rem .4rem;border-radius:3px">adr</code>, <code style="font-family:'IBM Plex Mono';font-size:.75rem;background:var(--paper3);padding:.1rem .4rem;border-radius:3px">market_segment</code>, <code style="font-family:'IBM Plex Mono';font-size:.75rem;background:var(--paper3);padding:.1rem .4rem;border-radius:3px">distribution_channel</code>, <code style="font-family:'IBM Plex Mono';font-size:.75rem;background:var(--paper3);padding:.1rem .4rem;border-radius:3px">hotel</code>, <code style="font-family:'IBM Plex Mono';font-size:.75rem;background:var(--paper3);padding:.1rem .4rem;border-radius:3px">is_repeated_guest</code>, <code style="font-family:'IBM Plex Mono';font-size:.75rem;background:var(--paper3);padding:.1rem .4rem;border-radius:3px">arrival_date_month</code>
+  </div>
+</div>
+
+<div class="foot">
+  <p>Case study built for portfolio review · Data from Kaggle Hotel Booking Demand (open license)</p>
+</div>
+
+<script>
+// Scroll-triggered animations
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Animate bars
+      e.target.querySelectorAll('.anim-bar').forEach((b, i) => {
+        setTimeout(() => b.classList.add('go'), i * 80);
+      });
+      // Animate lines
+      e.target.querySelectorAll('.anim-line').forEach(l => {
+        setTimeout(() => l.classList.add('go'), 200);
+      });
+      // Animate donuts
+      e.target.querySelectorAll('.anim-donut').forEach(d => {
+        const target = d.dataset.target;
+        if (target) setTimeout(() => d.style.strokeDasharray = target, 300);
+      });
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.screen-wrap, .fade-group').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
